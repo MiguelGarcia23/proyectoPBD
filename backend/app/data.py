@@ -11,7 +11,9 @@ from datetime import datetime, timedelta, timezone
 
 from fastapi import HTTPException
 
-from app.db import cassandra_db, mongo_db, neo4j_db
+from app.db.cassandra_db import cassandra_manager
+from app.db.mongo_db import mongo_manager
+from app.db.neo4j_db import neo4j_manager
 from app.models.pedido import LineaCompra, PedidoCrear
 from app.models.producto import ProductoCrear
 from app.models.usuario import UsuarioCrear
@@ -125,14 +127,14 @@ def _momento_aleatorio() -> datetime:
 
 def borrar_todo() -> None:
     print("Borrando datos anteriores")
-    db = mongo_db.get_db()
+    db = mongo_manager.get_db()
     for coleccion in ("productos", "usuarios", "pedidos"):
         db[coleccion].delete_many({})  # se conservan índices y validación
-    s = cassandra_db.get_session()
+    s = cassandra_manager.get_session()
     for tabla in ("visitas_producto_dia", "ventas_por_dia", "resumen_ventas_dia",
                   "ventas_producto_mes", "ventas_talla_mes"):
         s.execute(f"TRUNCATE {tabla}")
-    neo4j_db.get_driver().execute_query("MATCH (n) DETACH DELETE n", database_="neo4j")
+    neo4j_manager.get_driver().execute_query("MATCH (n) DETACH DELETE n", database_="neo4j")
 
 def cargar_prendas() -> list[dict]:
     prendas = []
@@ -204,13 +206,13 @@ def main() -> None:
     parser.add_argument("--reset", action="store_true", help="borra los datos actuales antes de cargar")
     args = parser.parse_args()
 
-    mongo_db.conectar()
-    cassandra_db.conectar()
-    neo4j_db.conectar()
+    mongo_manager.conectar()
+    cassandra_manager.conectar()
+    neo4j_manager.conectar()
     try:
         if args.reset:
             borrar_todo()
-        elif mongo_db.get_db().productos.count_documents({}) > 0:
+        elif mongo_manager.get_db().productos.count_documents({}) > 0:
             print("La tienda ya tiene datos. Usa --reset para borrarlos y volver a cargar.")
             sys.exit(1)
 
@@ -234,9 +236,9 @@ def main() -> None:
         print(f"  producto_id (Camiseta básica): {prendas[0]['id']}")
         print(f"  producto_id (Camisa Oxford):   {prendas[9]['id']}")
     finally:
-        mongo_db.cerrar()
-        cassandra_db.cerrar()
-        neo4j_db.cerrar()
+        mongo_manager.cerrar()
+        cassandra_manager.cerrar()
+        neo4j_manager.cerrar()
 
 if __name__ == "__main__":
     main()

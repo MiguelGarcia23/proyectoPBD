@@ -12,8 +12,8 @@ from decimal import Decimal
 
 from fastapi import HTTPException
 
-from app.db.cassandra_db import get_session, preparada
-from app.db.mongo_db import get_db
+from app.db.cassandra_db import cassandra_manager
+from app.db.mongo_db import mongo_manager
 from app.models.pedido import PedidoCrear
 from app.services import grafo
 from app.utils.utils import a_object_id, doc_a_dict
@@ -22,7 +22,7 @@ log = logging.getLogger("tienda")
 
 def realizar_compra(datos: PedidoCrear, fecha: datetime | None = None) -> dict:
     """Realiza la compra. `fecha` para los datos iniciales"""
-    db = get_db()
+    db = mongo_manager.get_db()
 
     # ---------- Validaciones previas ----------
     usuario = db.usuarios.find_one({"_id": a_object_id(datos.usuario_id)})
@@ -108,14 +108,14 @@ def realizar_compra(datos: PedidoCrear, fecha: datetime | None = None) -> dict:
 
 def _registrar_en_cassandra(pedido: dict) -> None:
     """Escribe la venta en las 4 tablas de métricas (una por consulta)"""
-    s = get_session()
+    s = cassandra_manager.get_session()
     momento = pedido["fecha"]
     dia = momento.date()
     mes = momento.strftime("%Y-%m")
     total_centimos = round(pedido["total"] * 100)
 
     # Resumen del día: 1 pedido más y su importe (una vez por pedido)
-    s.execute(preparada(
+    s.execute(cassandra_manager.preparada(
         "UPDATE resumen_ventas_dia SET num_pedidos = num_pedidos + 1, "
         "importe_centimos = importe_centimos + ? WHERE mes = ? AND dia = ?"),
         (total_centimos, mes, dia))
@@ -125,20 +125,20 @@ def _registrar_en_cassandra(pedido: dict) -> None:
         centimos = round(importe * 100)
 
         # Detalle de la venta
-        s.execute(preparada(
+        s.execute(cassandra_manager.preparada(
             "INSERT INTO ventas_por_dia (dia, momento, pedido_id, producto_id, sku, talla, "
             "color, usuario_id, cantidad, importe) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"),
             (dia, momento, pedido["id"], l["producto_id"], l["sku"], l["talla"], l["color"],
              pedido["usuario_id"], l["cantidad"], Decimal(str(round(importe, 2)))))
 
         # Ranking de prendas del mes
-        s.execute(preparada(
+        s.execute(cassandra_manager.preparada(
             "UPDATE ventas_producto_mes SET unidades = unidades + ?, "
             "importe_centimos = importe_centimos + ? WHERE mes = ? AND producto_id = ?"),
             (l["cantidad"], centimos, mes, l["producto_id"]))
 
         # Tallas más vendidas por categoría
-        s.execute(preparada(
+        s.execute(cassandra_manager.preparada(
             "UPDATE ventas_talla_mes SET unidades = unidades + ? "
             "WHERE mes = ? AND categoria = ? AND talla = ?"),
             (l["cantidad"], mes, l["categoria"], l["talla"]))

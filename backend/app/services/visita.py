@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from bson import ObjectId
 
 from app.db.cassandra_db import get_session, preparada
-from app.db.mongo_db import get_db
+from app.db.mongo_db import MongoManager
 from app.services import grafo
 
 log = logging.getLogger("tienda")
@@ -35,7 +35,7 @@ def registrar_visita(producto: dict, usuario_id: str | None, momento: datetime |
     # Neo4j: relación VIO (solo si sabemos quién es el usuario)
     if not usuario_id or not ObjectId.is_valid(usuario_id):
         return
-    usuario = get_db().usuarios.find_one({"_id": ObjectId(usuario_id)}, {"nombre": 1})
+    usuario = MongoManager.get_db().usuarios.find_one({"_id": ObjectId(usuario_id)}, {"nombre": 1})
     if usuario is None:
         return
     try:

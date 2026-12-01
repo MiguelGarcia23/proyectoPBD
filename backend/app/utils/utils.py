@@ -2,7 +2,7 @@ from bson import ObjectId
 from bson.errors import InvalidId
 from fastapi import HTTPException
 
-from app.db.mongo_db import get_db
+from app.db.mongo_db import mongo_manager
 
 def a_object_id(id: str) -> ObjectId:
     """Convierte el id de texto que llega en la URL al ObjectId de MongoDB. Si no tiene el formato correcto devuelve un error 400"""
@@ -24,7 +24,7 @@ def completar_prendas(ids: list[str]) -> dict[str, dict]:
     oids = [ObjectId(i) for i in ids if ObjectId.is_valid(i)]
     if not oids:
         return {}
-    cursor = get_db().productos.find(
+    cursor = mongo_manager.get_db().productos.find(
         {"_id": {"$in": oids}},
         {"nombre": 1, "precio": 1, "imagen": 1, "categoria": 1, "variantes": 1},
     )

@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Query
 
-from app.db.neo4j_db import get_driver
+from app.db.neo4j_db import neo4j_manager
 from app.utils.utils import completar_prendas
 
 router = APIRouter(prefix="/recomendaciones", tags=["Recomendaciones"])
@@ -9,7 +9,7 @@ LIMITE = Query(5, ge=1, le=20)
 
 def _recomendar(cypher: str, **parametros) -> list[dict]:
     """Ejecuta la consulta en Neo4j y completa cada prenda con sus datos de MongoDB"""
-    registros, _, _ = get_driver().execute_query(
+    registros, _, _ = neo4j_manager.get_driver().execute_query(
         cypher, parameters_=parametros, database_="neo4j"
     )
     recomendaciones = [r.data() for r in registros]

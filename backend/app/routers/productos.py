@@ -3,7 +3,7 @@ import logging
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Query
 from pymongo.errors import DuplicateKeyError
 
-from app.db.mongo_db import get_db
+from app.db.mongo_db import mongo_manager
 from app.models.producto import Categoria, Genero, Producto, ProductoCrear
 from app.services import grafo
 from app.services.visita import registrar_visita
@@ -40,7 +40,7 @@ def listar_productos(
     elif solo_disponibles:
         filtro["variantes.stock"] = {"$gt": 0}
 
-    productos = get_db().productos
+    productos = mongo_manager.get_db().productos
     if q:
         # Búsqueda con el índice de texto, ordenada por relevancia
         filtro["$text"] = {"$search": q}
@@ -59,7 +59,7 @@ def obtener_producto(
 ):
     """Ficha completa de una prenda con todas sus variantes"""
     """Después de responder registra la visita en Cassandra (+1 visita del día) y, si se indica el usuario, en Neo4j (relación VIO)"""
-    doc = get_db().productos.find_one({"_id": a_object_id(producto_id)})
+    doc = mongo_manager.get_db().productos.find_one({"_id": a_object_id(producto_id)})
     if doc is None:
         raise HTTPException(status_code=404, detail="Prenda no encontrada")
     producto = doc_a_dict(doc)
@@ -71,7 +71,7 @@ def crear_producto(producto: ProductoCrear):
     """Da de alta una prenda nueva"""
     doc = producto.model_dump()
     try:
-        resultado = get_db().productos.insert_one(doc)
+        resultado = mongo_manager.get_db().productos.insert_one(doc)
     except DuplicateKeyError:
         raise HTTPException(status_code=409, detail="Ya existe una variante con alguno de esos SKU")
     doc["_id"] = resultado.inserted_id

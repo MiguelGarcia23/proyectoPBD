@@ -2,10 +2,10 @@
 Escrituras en Neo4j: mantener el grafo sincronizado con MongoDB.
 """
 
-from app.db.neo4j_db import get_driver
+from app.db.neo4j_db import neo4j_manager
 
 def _ejecutar(cypher: str, **parametros) -> None:
-    get_driver().execute_query(cypher, parameters_=parametros, database_="neo4j")
+    neo4j_manager.get_driver().execute_query(cypher, parameters_=parametros, database_="neo4j")
 
 def guardar_producto(producto_id: str, nombre: str, categoria: str) -> None:
     """Nodo Producto + su relación con la Categoria (alta de prenda)"""
