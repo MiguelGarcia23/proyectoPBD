@@ -27,12 +27,12 @@ export interface Recomendacion {
   producto_id: string; nombre: string; precio: number; imagen?: string | null; categoria: Categoria;
   tallas_disponibles: string[]; compradores?: number; puntuacion?: number; veces_visto?: number;
 }
-export interface VentasMes { mes: string; total_pedidos: number; importe_total: number; por_dia: { dia: string; pedidos: number; importe: number }[]; }
+export interface VentasMes { mes: string; total_pedidos: number; importe_total: number; resumen_por_dia: { dia: string; pedidos: number; importe: number }[]; }
 export interface VentasDia {
   dia: string; unidades: number; importe_total: number;
   ventas: { momento: string; pedido_id: string; producto_id: string; sku: string; talla: string; color: string; usuario_id: string; cantidad: number; importe: number }[];
 }
 export interface Ranking { mes: string; ranking: { posicion: number; producto_id: string; nombre: string | null; unidades: number; importe: number }[]; }
 export interface TallasMes { mes: string; categoria: Categoria; tallas: { talla: string; unidades: number }[]; }
-export interface VisitasProducto { producto_id: string; dias: number; total_visitas: number; por_dia: { dia: string; visitas: number }[]; }
+export interface VisitasProducto { producto_id: string; dias: number; total_visitas: number; resumen_por_dia: { dia: string; visitas: number }[]; }
 export interface Salud { estado: "ok" | "degradado"; motores: { mongodb: "ok" | "error"; cassandra: "ok" | "error"; neo4j: "ok" | "error" }; }

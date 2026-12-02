@@ -10,8 +10,8 @@ from datetime import datetime, timezone
 
 from bson import ObjectId
 
-from app.db.cassandra_db import get_session, preparada
-from app.db.mongo_db import MongoManager
+from app.db.cassandra_db import cassandra_manager
+from app.db.mongo_db import mongo_manager
 from app.services import grafo
 
 log = logging.getLogger("tienda")
@@ -24,8 +24,8 @@ def registrar_visita(producto: dict, usuario_id: str | None, momento: datetime |
 
     # Cassandra: contador de visitas del día
     try:
-        get_session().execute(
-            preparada("UPDATE visitas_producto_dia SET visitas = visitas + 1 "
+        cassandra_manager.get_session().execute(
+            cassandra_manager.preparada("UPDATE visitas_producto_dia SET visitas = visitas + 1 "
                       "WHERE producto_id = ? AND dia = ?"),
             (producto_id, hoy),
         )
@@ -35,7 +35,7 @@ def registrar_visita(producto: dict, usuario_id: str | None, momento: datetime |
     # Neo4j: relación VIO (solo si sabemos quién es el usuario)
     if not usuario_id or not ObjectId.is_valid(usuario_id):
         return
-    usuario = MongoManager.get_db().usuarios.find_one({"_id": ObjectId(usuario_id)}, {"nombre": 1})
+    usuario = mongo_manager.get_db().usuarios.find_one({"_id": ObjectId(usuario_id)}, {"nombre": 1})
     if usuario is None:
         return
     try:

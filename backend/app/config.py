@@ -1,90 +1,21 @@
-import json
-def lambda_handler
-(
-event
-,
-context
-):
-# Información de los registros del evento
-for
-record
-in
-event[
-'Records'
-]:
-# Obtener el tipo de evento (ObjectCreated o ObjectRemoved)
-event_name
-=
-record[
-'eventName'
-]
-bucket_name
-=
-record[
-'s3'
-][
-'bucket'
-][
-'name'
-]
-file_key
-=
-record[
-'s3'
-][
-'object'
-][
-'key'
-]
-# Generar el mensaje en función del tipo de evento
-if
-event_name.startswith(
-"ObjectCreated"
-):
-message
-=
-f
-"Archivo agregado:
-{
-file_key
-}
-en el bucket
-{
-bucket_name
-}
-."
-elif
-event_name.startswith(
-"ObjectRemoved"
-):
-message
-=
-f
-"Archivo eliminado:
-{
-file_key
-}
-en el bucket
-{
-bucket_name
-}
-."
-else
-:
-message
-=
-"Evento desconocido."
-# Imprimir el mensaje (puedes reemplazar esto para enviarlo a SNS, CloudWatch, etc.)
-print
-(message)
-return
-{
-'statusCode'
-:
-200
-,
-'body'
-: json.dumps(
-'Notificación procesada correctamente'
-)
-}
+from pydantic_settings import BaseSettings
+
+class Settings(BaseSettings):
+    # MongoDB
+    mongo_uri: str = "mongodb://admin:admin12345@localhost:27017/?authSource=admin"
+    mongo_db: str = "tienda"
+
+    # Cassandra
+    cassandra_hosts: str = "localhost"
+    cassandra_keyspace: str = "tienda"
+
+    # Neo4j
+    neo4j_uri: str = "bolt://localhost:7687"
+    neo4j_user: str = "neo4j"
+    neo4j_password: str = "neo4j12345"
+
+    # Orígenes permitidos para CORS (el front-end), separados por comas
+    cors_origins: str = "*"
+
+# Objeto único que importa el resto de la aplicación
+settings = Settings()

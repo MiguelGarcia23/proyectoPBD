@@ -30,3 +30,6 @@ class MongoManager:
             return True
         except Exception:
             return False
+            
+# Instancia única que comparte toda la aplicación
+mongo_manager = MongoManager(settings.mongo_uri, settings.mongo_db)
