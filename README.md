@@ -60,6 +60,12 @@ Requisitos: Docker y Node.js.
    npm run dev
    ```
 
+5. Si se quiere detener la ejecución de la app, pulsar `Ctrl + C` y luego escribir en terminal:
+   ```bash
+   cd ..
+   docker compose down -v
+   ```
+
 | Servicio | URL |
 |---|---|
 | Tienda | http://localhost:8443 |
