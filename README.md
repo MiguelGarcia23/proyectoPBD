@@ -1,6 +1,6 @@
 # Tienda de ropa multi-NoSQL
 
-Proyecto de la asignatura **Programación de Bases de Datos**: una tienda de ropa online que integra tres bases de datos NoSQL, cada una usada para lo que mejor hace.
+Proyecto de la asignatura **Programación de Bases de Datos**: una tienda de ropa online que integra tres bases de datos NoSQL, cada una usada para el tipo de dato que mejor encaja con ella.
 
 | Base de datos | Qué guarda | Por qué |
 |---|---|---|
@@ -25,7 +25,7 @@ Al comprar (`POST /pedidos`), la API escribe en las tres bases de datos: descuen
 ├── neo4j/                 # Restricciones y consultas Cypher
 ├── backend/app/
 │   ├── db/                # Conexión a cada base de datos
-│   ├── routers/           # Endpoints agrupados por base de datos
+│   ├── routers/           # Endpoints agrupados por función
 │   ├── services/          # Operaciones combinadas (compra, visita, grafo)
 │   └── data.py            # Carga de datos de ejemplo
 └── frontend/              # Interfaz web
@@ -35,12 +35,10 @@ Al comprar (`POST /pedidos`), la API escribe en las tres bases de datos: descuen
 
 Requisitos: Docker y Node.js.
 
-1. Crear un archivo `.env` en la raíz con las credenciales:
-   ```env
-   MONGO_USER=admin
-   MONGO_PASSWORD=admin12345
-   NEO4J_PASSWORD=neo4j12345
-   ```
+1. El repositorio ya incluye los dos archivos `.env`, así que no hay que crear nada:
+   - `.env` (raíz): credenciales de MongoDB y Neo4j que usa Docker Compose.
+   - `frontend/.env`: dirección de la API (`VITE_API_URL=http://localhost:8000`) y `VITE_USE_MOCK=false`, para que la web use la API real en lugar de datos de prueba.
+
    En Neo4j Community el usuario es siempre `neo4j`.
 
 2. Levantar las bases de datos y la API (Cassandra tarda 1–2 minutos en arrancar):
@@ -53,17 +51,17 @@ Requisitos: Docker y Node.js.
    docker compose exec api python -m app.data          # --reset para borrar y volver a cargar
    ```
 
-4. Arrancar el front:
+4. Arrancar el front (desde la carpeta `frontend`):
    ```bash
    cd frontend
    npm install
    npm run dev
    ```
 
-5. Si se quiere detener la ejecución de la app, pulsar `Ctrl + C` y luego escribir en terminal:
+5. Para pararlo todo:
    ```bash
-   cd ..
-   docker compose down -v
+   docker compose down       # para los contenedores y conserva los datos
+   docker compose down -v    # además borra los volúmenes (hay que volver a cargar los datos)
    ```
 
 | Servicio | URL |
